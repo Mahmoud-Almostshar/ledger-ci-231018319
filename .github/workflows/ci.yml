@@ -13,8 +13,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Register ledger CI gate
+      - name: Run CI Quality Gate
+        run: ./scripts/check_ledger.sh
+
+      - name: Generate Audit Report
         run: |
-          echo "Registering ledger-ci-gate status check"
-          echo "Maintainer ID: 231018319"
-          echo "High-value limit: 950"
+          ./scripts/generate_ledger.sh batches > REPORT.md
+          cat REPORT.md
+          cat REPORT.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: payment-ledger-report
+          path: REPORT.md
